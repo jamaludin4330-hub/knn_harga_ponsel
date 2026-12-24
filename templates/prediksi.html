@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Prediksi - KNN Harga Ponsel{% endblock %}
+{% block content %}
+<section class="sec pred">
+  <span class="orb o2"></span>
+  <h2>Prediksi harga ponsel</h2>
+  <p class="sub">Pilih preset atau atur sendiri spesifikasinya, lalu tekan Prediksi.</p>
+  <div class="row" id="presets"></div>
+  <div class="pgrid">
+    <form id="form" class="fgrid" onsubmit="return false"></form>
+    <aside class="result card" id="result">
+      <p class="eyebrow">Hasil</p>
+      <h3 id="rLabel">Belum ada prediksi</h3>
+      <p class="note" id="rNote">Atur spesifikasi lalu tekan tombol di bawah.</p>
+      <div id="rBars"></div>
+      <button class="btn" id="go">Prediksi</button>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/predict.js') }}"></script>{% endblock %}

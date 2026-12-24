@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <span class="orb o1"></span><span class="orb o2"></span><span class="ring"></span>
+  <div class="hero-text reveal">
+    <p class="eyebrow">Klasifikasi &middot; K-Nearest Neighbors</p>
+    <h1>Menebak kelas harga ponsel dari spesifikasinya</h1>
+    <p class="lead">Dari 2.000 ponsel dan 20 spesifikasi, model KNN belajar membedakan ponsel murah, menengah, mahal, dan sangat mahal. Jelajahi cara kerjanya, lihat hasilnya, lalu coba sendiri.</p>
+    <div class="row"><a class="btn" href="{{ url_for('prediksi') }}">Coba prediksi</a><a class="btn ghost" href="#materi">Pelajari KNN</a></div>
+    <div class="stats">
+      <div><b id="sN">2000</b><span>ponsel</span></div>
+      <div><b id="sAcc">-</b><span>akurasi uji</span></div>
+      <div><b id="sK">-</b><span>K terpilih</span></div>
+    </div>
+  </div>
+  <div class="hero-art reveal"><img src="{{ url_for('static', filename='img/phone.svg') }}" alt="Ilustrasi ponsel"></div>
+</section>
+
+<section id="materi" class="sec">
+  <h2 class="reveal">Mengenal KNN</h2>
+  <p class="sub reveal">Prinsipnya sederhana: data yang mirip berada berdekatan. Untuk menebak data baru, lihat siapa tetangga terdekatnya.</p>
+  <div class="cards">
+    <article class="card reveal"><h3>Lazy learning</h3><p>KNN tidak punya fase training yang berat. Ia menyimpan data latih, lalu menghitung jarak setiap kali ada data baru.</p></article>
+    <article class="card reveal"><h3>Jarak Euclidean</h3><p class="formula">d(a,b) = &radic;&Sigma;(a<sub>i</sub> &minus; b<sub>i</sub>)&sup2;</p><p>Semakin kecil jaraknya, semakin mirip dua ponsel.</p></article>
+    <article class="card reveal"><h3>Voting mayoritas</h3><p>Dari K tetangga terdekat, kelas yang paling sering muncul menjadi hasil prediksi.</p></article>
+    <article class="card reveal"><h3>Nilai K</h3><p>K kecil peka terhadap noise (overfitting). K besar membuat batas keputusan terlalu halus (underfitting).</p></article>
+  </div>
+
+  <div class="panel reveal">
+    <div>
+      <h3>Mainkan sendiri</h3>
+      <p>Klik di kanvas untuk menaruh titik baru, lalu geser K. Perhatikan hasil voting bisa berubah saat K berubah.</p>
+      <label class="slide">K = <output id="kOutVal">3</output><input id="kDemo" type="range" min="1" max="15" value="3"></label>
+      <p id="kOut" class="note"></p>
+    </div>
+    <canvas id="knnCanvas" width="520" height="320"></canvas>
+  </div>
+
+  <h3 class="reveal">Langkah algoritma</h3>
+  <ol class="steps reveal">
+    <li><b>Tentukan K</b> jumlah tetangga.</li>
+    <li><b>Hitung jarak</b> data baru ke seluruh data latih.</li>
+    <li><b>Urutkan</b> lalu ambil K jarak terkecil.</li>
+    <li><b>Voting</b> kelas mayoritas jadi prediksi.</li>
+  </ol>
+</section>
+
+<section id="dataset" class="sec alt">
+  <h2 class="reveal">Dataset</h2>
+  <p class="sub reveal">Mobile Price Classification: 2.000 ponsel, 20 fitur, 4 kelas harga dengan jumlah seimbang (500 per kelas). Tidak ada missing value maupun duplikat.</p>
+  <div class="pills reveal" id="featPills"></div>
+  <div class="grid2">
+    <div class="chartbox reveal"><h3>Rata-rata RAM per kelas</h3><canvas id="cRam"></canvas></div>
+    <div class="chartbox reveal"><h3>Korelasi fitur dengan harga</h3><canvas id="cCorr"></canvas></div>
+  </div>
+  <p class="note reveal">RAM adalah penentu harga paling kuat. Catatan data: ada ponsel dengan <code>px_height</code> atau <code>sc_w</code> bernilai 0, yang tidak masuk akal secara fisik. Pada proyek ini nilai tersebut dibiarkan apa adanya.</p>
+</section>
+
+<section id="analisis" class="sec">
+  <h2 class="reveal">Pra-pemrosesan dan pemilihan K</h2>
+  <div class="tabs reveal">
+    <button class="tab on" data-tab="t1">Split &amp; scaling</button>
+    <button class="tab" data-tab="t2">Mencari K</button>
+    <button class="tab" data-tab="t3">Kenapa scaling wajib</button>
+  </div>
+  <div class="tabp on" id="t1"><p>Data dibagi 80:20 dengan <code>stratify</code> agar proporsi kelas terjaga. <b>Scaling dilakukan setelah split</b>: <code>StandardScaler</code> hanya di-fit pada data latih, lalu dipakai untuk data uji. Cara ini mencegah data leakage.</p></div>
+  <div class="tabp" id="t2"><p>Model dilatih untuk K = 1 sampai 40 dan error rate dihitung pada data uji. K dipilih dari titik dengan error rendah dan stabil, yaitu rata-rata bergerak 3 titik terendah, sehingga tidak terpancing satu titik beruntung.</p></div>
+  <div class="tabp" id="t3"><p>RAM berskala ribuan, sedangkan Bluetooth hanya 0 atau 1. Tanpa scaling, RAM dan baterai mendominasi jarak Euclidean, dan fitur kecil nyaris diabaikan.</p></div>
+  <div class="chartbox wide reveal">
+    <h3>Error rate untuk setiap K</h3>
+    <canvas id="cK"></canvas>
+    <label class="slide">Lihat K = <output id="kv">1</output><input id="kRange" type="range" min="1" max="40" value="1"></label>
+    <p class="note" id="kInfo"></p>
+  </div>
+</section>
+
+<section id="evaluasi" class="sec alt">
+  <h2 class="reveal">Evaluasi model</h2>
+  <div class="grid2">
+    <div class="reveal"><h3>Confusion matrix</h3><div id="cm" class="cm"></div><p class="note">Baris = kelas asli, kolom = prediksi.</p></div>
+    <div class="reveal"><h3>Classification report</h3><div class="tw"><table id="rep"></table></div></div>
+  </div>
+  <div class="panel reveal"><div><h3>Analisis bias</h3><p id="bias">Memuat...</p></div></div>
+</section>
+
+<section class="sec cta reveal">
+  <h2>Sekarang giliran kamu</h2>
+  <p class="sub">Atur spesifikasi ponsel, lalu lihat kelas harga yang ditebak model.</p>
+  <a class="btn" href="{{ url_for('prediksi') }}">Buka halaman prediksi</a>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}KNN Harga Ponsel{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="{{ url_for('index') }}"><span class="dot"></span>KNN&nbsp;Ponsel</a>
+  <nav>
+    <a href="{{ url_for('index') }}#materi">Materi</a>
+    <a href="{{ url_for('index') }}#dataset">Dataset</a>
+    <a href="{{ url_for('index') }}#analisis">Analisis</a>
+    <a href="{{ url_for('index') }}#evaluasi">Evaluasi</a>
+    <a class="btn small" href="{{ url_for('prediksi') }}">Coba Prediksi</a>
+  </nav>
+</header>
+{% block content %}{% endblock %}
+<footer class="foot">
+  <p>TA-10 Pembelajaran Mesin &middot; K-Nearest Neighbors &middot; Dataset Mobile Price Classification</p>
+</footer>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
